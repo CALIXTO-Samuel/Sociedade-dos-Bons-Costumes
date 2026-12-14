@@ -15,7 +15,7 @@ npm run dev
 
 Abra `http://localhost:3000`. A experiência jogável fica em `/game`.
 
-Controles: WASD para mover, Shift para correr e E para conversar com um morador próximo. O progresso atual é salvo no armazenamento local do navegador.
+Controles: WASD para mover, Shift para correr e E para conversar com um morador próximo. O navegador guarda o identificador da personagem; o estado autoritativo fica no SQLite do backend. Execute frontend e backend ao mesmo tempo.
 
 ### Backend
 ```bash
@@ -26,7 +26,7 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-A API fica em `http://127.0.0.1:8000`; a documentação interativa está em `/docs`. O calendário ficcional começa em maio de 1888 e pode calcular avanços de tempo sem depender do relógio real.
+A API fica em `http://127.0.0.1:8000`; a documentação interativa está em `/docs`. O calendário, a criação de personagens e as ações iniciais são validados pelo backend. O estado das personagens é salvo em SQLite local (`backend/app/data/ashbourne.sqlite3` por padrão). Para alterar o local do banco, defina `ASHBOURNE_DB_PATH` antes de iniciar a API. O frontend consulta o estado no servidor e não pode definir diretamente dinheiro, energia ou reputação.
 
 Para executar os testes:
 ```bash
