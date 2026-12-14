@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
@@ -173,7 +174,7 @@ export default function GamePage() {
   return <main className="game-shell">
     <div className="game-world"><GameScene positionRef={positionRef} /></div>
     <header className="game-topbar">
-      <a href="/" className="game-brand">ASHBOURNE <span>· 1888</span></a>
+      <Link href="/" className="game-brand">ASHBOURNE <span>· 1888</span></Link>
       <div className="game-date">Dia {character?.day ?? 1} · {String(character?.hour ?? 9).padStart(2,"0")}:{String(character?.minute ?? 0).padStart(2,"0")}</div>
       <div className="save-status">{saving}</div>
     </header>
