@@ -107,7 +107,7 @@ def test_character_action_endpoint_rejects_unknown_character_id() -> None:
         "action": "rest",
     }
     response = client.post("/characters/not-the-same-id/actions", json=payload)
-    assert response.status_code == 409
+    assert response.status_code == 404
 
 
 
