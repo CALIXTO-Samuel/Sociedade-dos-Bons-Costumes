@@ -24,7 +24,7 @@ Esboço para orientar o desenho relacional; será revisto durante a implementaç
 - historical_sources, library_works: fontes e catálogo.
 - user_saved_words, vocabulary_history: dados da Biblioteca.
 
-## Integridade
+## Persistência do protótipo\n- SQLite local armazena o estado completo da personagem entre sessões do servidor.\n- O navegador armazena o identificador e recupera o estado pela API.\n- A API não aceita dinheiro, reputação, energia ou competências enviados pelo cliente como estado autoritativo.\n- Esta implementação é apenas para desenvolvimento local; não publicar sem autenticação, isolamento por proprietário e migração para PostgreSQL.\n\n## Integridade
 - Mutação relevante registra origem, horário do mundo e ator.
 - Saldos são derivados de transações; IA não altera saldos diretamente.
 - Memórias guardam fonte e escopo de conhecimento.
