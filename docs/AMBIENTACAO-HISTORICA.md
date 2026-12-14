@@ -1,7 +1,7 @@
 # Ambientação histórica de Ashbourne
 
 ## Enquadramento
-Ashbourne é uma cidade fictícia com monarquia própria, governada por Catarina. A inspiração tecnológica, social, científica e visual é a era vitoriana (1837–1901). Catarina é uma licença de história alternativa, não uma afirmação sobre a história real britânica. O ano exato da partida ainda precisa ser definido.
+Ashbourne é uma cidade fictícia com monarquia própria, governada por Catarina. A inspiração tecnológica, social, científica e visual é a era vitoriana (1837–1901). Catarina é uma licença de história alternativa, não uma afirmação sobre a história real britânica. O ano de referência do protótipo é **1888**. A cronologia de Ashbourne é uma história alternativa: Catarina governa a cidade fictícia, enquanto tecnologias, livros e fatos históricos documentados respeitam as datas reais.
 
 ## Ferrovia
 Incluir estação, locomotivas a vapor, trilhos, plataformas, funcionários e passageiros. A personagem poderá embarcar por diversão, percorrer um pequeno trajeto animado e retornar à mesma estação. Na primeira versão, não será necessária uma rede ferroviária completa. A ferrovia também deve aparecer como transformação social ligada a trabalho, comércio, notícias e deslocamento.
@@ -29,4 +29,4 @@ Referências para validação cronológica:
 Não atribuir livros, ideias ou citações incorretas a autores. Distinguir fatos documentados, interpretação histórica e ficção de Ashbourne.
 
 ## Cronologia como regra
-Definir ano ou intervalo histórico para controlar tecnologias, livros, descobertas, debates, notícias e acontecimentos. A cronologia exata continua pendente.
+O ano-base é 1888. O motor deverá usar a data interna da partida para controlar tecnologias, livros, descobertas, debates, notícias e acontecimentos; materiais posteriores a 1888 não podem aparecer como já publicados.
