@@ -116,7 +116,7 @@ export default function GamePage() {
   const [notice, setNotice] = useState("Explore a praça e converse com os moradores.");
   const [panel, setPanel] = useState<"none" | "journal" | "help">("none");
   const [saving, setSaving] = useState("Carregando…");
-  const interactRef = useRef<() => void>(() => {});
+  const interactButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     try {
@@ -156,9 +156,8 @@ export default function GamePage() {
     advanceTime(10);
     setCharacter(current => current ? { ...current, notes: [...current.notes, "Conversou com " + person.p.name + " na praça."].slice(-12) } : current);
   }
-  interactRef.current = interact;
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => { if (event.code === "KeyE" && !event.repeat) { event.preventDefault(); interactRef.current(); } };
+    const onKey = (event: KeyboardEvent) => { if (event.code === "KeyE" && !event.repeat) { event.preventDefault(); interactButtonRef.current?.click(); } };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
@@ -183,7 +182,7 @@ export default function GamePage() {
       <section className="game-bottom">
         <div className="game-hint"><b>WASD</b> mover · <b>Shift</b> correr · <b>E</b> conversar</div>
         <div className="game-actions">
-          <button onClick={interact}>Conversar <kbd>E</kbd></button>
+          <button ref={interactButtonRef} onClick={interact}>Conversar <kbd>E</kbd></button>
           <button onClick={rest}>Descansar 1h</button>
           <button onClick={() => setPanel(panel === "journal" ? "none" : "journal")}>Diário</button>
           <button onClick={() => setPanel(panel === "help" ? "none" : "help")}>Ajuda</button>
