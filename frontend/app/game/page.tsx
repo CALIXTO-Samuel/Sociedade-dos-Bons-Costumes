@@ -133,11 +133,11 @@ export default function GamePage() {
             .catch(() => setNotice("Não foi possível recuperar a personagem no servidor. Verifique se o backend está ativo."));
         } else {
           localStorage.removeItem(SAVE_KEY);
-          setNotice("O formato do salvamento anterior foi substituído. Crie uma nova personagem.");
+          console.info("Salvamento antigo removido por incompatibilidade de formato.");
         }
       }
-    } catch { setNotice("Não foi possível carregar o salvamento anterior."); }
-    setReady(true);
+    } catch (error) { console.warn("Não foi possível carregar o salvamento anterior.", error); }
+    queueMicrotask(() => setReady(true));
   }, []);
 
   useEffect(() => {
