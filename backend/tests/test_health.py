@@ -38,3 +38,81 @@ def test_world_calendar_rejects_invalid_dates() -> None:
         json={"year": 1888, "month": 2, "day": 30, "hour": 10, "minute": 0, "minutes": 30},
     )
     assert response.status_code == 422
+
+
+def test_character_creation_endpoint_returns_deterministic_origin_data() -> None:
+    response = client.post(
+        "/characters",
+        json={"name": "Ada Reed", "origin": "very_poor", "profession": None},
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["name"] == "Ada Reed"
+    assert data["origin"] == "very_poor"
+    assert data["money_pence"] == 24
+    assert data["date"]["year"] == 1888
+
+
+def test_character_action_endpoint_validates_conversation_distance() -> None:
+    created = client.post(
+        "/characters",
+        json={"name": "Ada Reed", "origin": "worker"},
+    ).json()
+    payload = {
+        "character": {
+            "id": created["id"],
+            "name": created["name"],
+            "origin": created["origin"],
+            "profession": created["profession"],
+            "money_pence": created["money_pence"],
+            "date": {"year": 1888, "month": 5, "day": 1, "hour": 9, "minute": 0},
+            "energy": 100,
+            "reputation": 0,
+            "skills": {},
+            "met_npcs": [],
+            "journal": created["journal"],
+        },
+        "action": "talk",
+        "target_id": "margaret",
+        "distance_m": 2.0,
+    }
+    response = client.post(f"/characters/{created['id']}/actions", json=payload)
+    assert response.status_code == 200
+    assert response.json()["character"]["date"]["minute"] == 10
+    assert response.json()["character"]["met_npcs"] == ["margaret"]
+
+
+def test_character_action_endpoint_rejects_unknown_npc() -> None:
+    created = client.post(
+        "/characters",
+        json={"name": "Ada Reed", "origin": "worker"},
+    ).json()
+    payload = {
+        "character": {
+            "id": created["id"], "name": created["name"], "origin": created["origin"],
+            "profession": None, "money_pence": created["money_pence"],
+            "date": {"year": 1888, "month": 5, "day": 1, "hour": 9, "minute": 0},
+            "energy": 100, "reputation": 0, "skills": {}, "met_npcs": [], "journal": [],
+        },
+        "action": "talk", "target_id": "invented-person", "distance_m": 1.0,
+    }
+    response = client.post(f"/characters/{created['id']}/actions", json=payload)
+    assert response.status_code == 422
+
+
+def test_character_action_endpoint_rejects_mismatched_character_id() -> None:
+    created = client.post(
+        "/characters",
+        json={"name": "Ada Reed", "origin": "worker"},
+    ).json()
+    payload = {
+        "character": {
+            "id": created["id"], "name": created["name"], "origin": created["origin"],
+            "profession": None, "money_pence": created["money_pence"],
+            "date": {"year": 1888, "month": 5, "day": 1, "hour": 9, "minute": 0},
+            "energy": 100, "reputation": 0, "skills": {}, "met_npcs": [], "journal": [],
+        },
+        "action": "rest",
+    }
+    response = client.post("/characters/not-the-same-id/actions", json=payload)
+    assert response.status_code == 409
