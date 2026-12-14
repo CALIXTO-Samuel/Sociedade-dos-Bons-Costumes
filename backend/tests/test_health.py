@@ -1,8 +1,19 @@
+import pytest
 from fastapi.testclient import TestClient
 
+from app import main as main_module
 from app.main import app
+from app.domain.character_repository import CharacterRepository
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def isolated_character_database(monkeypatch):
+    repository = CharacterRepository(":memory:")
+    monkeypatch.setattr(main_module, "character_repository", repository)
+    yield
+    repository.close()
 
 
 def test_health_endpoint() -> None:
@@ -100,7 +111,7 @@ def test_character_action_endpoint_rejects_unknown_npc() -> None:
     assert response.status_code == 422
 
 
-def test_character_action_endpoint_rejects_mismatched_character_id() -> None:
+def test_character_action_endpoint_rejects_unknown_character_id() -> None:
     created = client.post(
         "/characters",
         json={"name": "Ada Reed", "origin": "worker"},
