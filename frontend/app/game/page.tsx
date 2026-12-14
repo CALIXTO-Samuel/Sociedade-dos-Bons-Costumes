@@ -187,3 +187,59 @@ export default function GamePage() {
   }
 
   async function rest() { if (character) await applyAction("rest"); }
+
+  if (!ready) return <main className="game-loading">Preparando Ashbourne…</main>;
+  return <main className="game-shell">
+    <div className="game-world"><GameScene positionRef={positionRef} /></div>
+    <header className="game-topbar">
+      <Link href="/" className="game-brand">ASHBOURNE <span>· 1888</span></Link>
+      <div className="game-date">Dia {character?.date.day ?? 1} · {String(character?.date.hour ?? 9).padStart(2,"0")}:{String(character?.date.minute ?? 0).padStart(2,"0")}</div>
+      <div className="save-status">{saving}</div>
+    </header>
+    {character && <>
+      <section className="player-card">
+        <span className="player-name">{character.name}</span>
+        <span>{character.origin === "very_poor" ? "Muito pobre" : character.origin === "stable_worker" ? "Trabalhador estável" : "Trabalhador"}</span>
+        <span>{character.profession ?? "Sem profissão definida"}</span>
+        <span>{character.money_display}</span>
+      </section>
+      <section className="game-bottom">
+        <div className="game-hint"><b>WASD</b> mover · <b>Shift</b> correr · <b>E</b> conversar</div>
+        <div className="game-actions">
+          <button ref={interactButtonRef} onClick={interact}>Conversar <kbd>E</kbd></button>
+          <button onClick={rest}>Descansar 1h</button>
+          <button onClick={() => setPanel(panel === "journal" ? "none" : "journal")}>Diário</button>
+          <button onClick={() => setPanel(panel === "help" ? "none" : "help")}>Ajuda</button>
+        </div>
+      </section>
+    </>}
+    <div className="game-notice">{notice}</div>
+    {dialogue && <section className="dialogue-card">
+      <button className="dialogue-close" onClick={() => setDialogue(null)} aria-label="Fechar">×</button>
+      <div className="dialogue-role">{dialogue.role}</div><h2>{dialogue.name}</h2><p>“{dialogue.text}”</p>
+      <button className="dialogue-ok" onClick={() => setDialogue(null)}>Encerrar conversa</button>
+    </section>}
+    {panel === "journal" && character && <section className="side-panel">
+      <button className="dialogue-close" onClick={() => setPanel("none")}>×</button>
+      <div className="dialogue-role">REGISTROS PESSOAIS</div><h2>Diário</h2>
+      <ul>{character.journal.slice().reverse().map((n,i)=><li key={i}>{n}</li>)}</ul>
+      <p>Reputação: {character.reputation}</p><p>Energia: {character.energy}/100</p>
+      <p>Moradores conhecidos: {character.met_npcs.length}</p>
+    </section>}
+    {panel === "help" && <section className="side-panel">
+      <button className="dialogue-close" onClick={() => setPanel("none")}>×</button>
+      <div className="dialogue-role">COMO JOGAR</div><h2>Controles</h2>
+      <p>Use W, A, S e D para caminhar. Segure Shift para correr. Aproxime-se de um morador e escolha “Conversar” ou pressione E. O tempo avança quando você realiza ações relevantes.</p>
+      <p>O estado da personagem é salvo no servidor local; o navegador guarda apenas seu identificador.</p>
+    </section>}
+    {!character && <div className="creation-backdrop"><section className="creation-card">
+      <div className="dialogue-role">ASHBOURNE · 1888</div><h1>Uma nova vida começa.</h1>
+      <p>Crie sua personagem. Sua origem influencia as condições iniciais, mas não determina seu futuro.</p>
+      <label>Nome da personagem<input value={name} onChange={e=>setName(e.target.value)} maxLength={28} placeholder="Como será conhecida?" /></label>
+      <label>Origem social<select value={origin} onChange={e=>setOrigin(e.target.value as Origin)}><option>Muito pobre</option><option>Trabalhador</option><option>Trabalhador estável</option></select></label>
+      <label>Ocupação inicial<select value={profession} onChange={e=>setProfession(e.target.value)}><option>Sem profissão definida</option><option>Aprendiz</option><option>Comerciante</option><option>Jornalista</option><option>Professor</option><option>Artesão</option></select></label>
+      <button className="creation-submit" onClick={createCharacter}>Entrar em Ashbourne</button>
+      <small>Seu progresso será salvo no servidor local. Inicie o backend antes de criar a personagem.</small>
+    </section></div>}
+  </main>;
+}
