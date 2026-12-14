@@ -7,7 +7,7 @@
 - [x] Criação inicial de personagem e três origens sociais.
 - [x] Movimentação em terceira pessoa e interação contextual de teste.
 - [x] Salvamento automático local no navegador.
-- [ ] Pipeline de integração contínua e build validado.
+- [x] Pipeline de integração contínua configurado; build e lint do frontend ainda aguardam validação final.
 
 ## Fase 1 — Primeiro recorte jogável
 - [x] Praça central em 3D com edifícios, iluminação e moradores de teste.
