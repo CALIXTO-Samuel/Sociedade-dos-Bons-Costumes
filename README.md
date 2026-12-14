@@ -1,11 +1,38 @@
 # A Sociedade dos Bons Costumes
 
-Jogo narrativo e simulador social 3D ambientado em Ashbourne, cidade fictícia inspirada na era vitoriana.
+Jogo narrativo e simulador social 3D ambientado em Ashbourne, cidade fictícia inspirada na era vitoriana. A primeira versão de desenvolvimento está situada em **1888**.
 
-**Estado:** fundação e protótipo inicial em desenvolvimento. A documentação descreve objetivos de produto; não significa que todos os sistemas já estejam implementados ou jogáveis.
+**Estado:** protótipo 3D inicial publicado. A praça, criação de personagem, movimentação, diálogos de teste e salvamento local já existem. Os sistemas completos de simulação, IA, economia e persistência em nuvem ainda estão em desenvolvimento.
 
-## Conceito
-Exploração livre em terceira pessoa, NPCs autônomos, simulação social persistente, profissões, economia, história alternativa e uma Grande Biblioteca. A IA interpreta intenções e produz diálogos; o motor determinístico valida regras e altera o estado do mundo.
+## Experimentar localmente
+
+### Frontend
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Abra `http://localhost:3000`. A experiência jogável fica em `/game`.
+
+Controles: WASD para mover, Shift para correr e E para conversar com um morador próximo. O progresso atual é salvo no armazenamento local do navegador.
+
+### Backend
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+A API fica em `http://127.0.0.1:8000`; a documentação interativa está em `/docs`. O calendário ficcional começa em maio de 1888 e pode calcular avanços de tempo sem depender do relógio real.
+
+Para executar os testes:
+```bash
+cd backend
+PYTHONPATH=. pytest -q
+```
 
 ## Documentação do projeto
 - [Visão do produto](docs/PRODUTO.md)
@@ -18,18 +45,18 @@ Exploração livre em terceira pessoa, NPCs autônomos, simulação social persi
 - [Decisões e pendências](docs/DECISOES.md)
 - [Modelo de dados inicial](docs/MODELO-DE-DADOS.md)
 
-## Stack candidata
+## Stack inicial
 - Frontend: Next.js, React e TypeScript.
-- 3D: comparar Three.js + React Three Fiber e Babylon.js em protótipo.
+- 3D: Three.js com React Three Fiber.
 - Backend: Python e FastAPI.
-- Banco: PostgreSQL gerenciado.
-- IA: adaptadores para modelos locais e APIs externas.
+- Persistência: armazenamento local no protótipo; PostgreSQL gerenciado será introduzido para contas e progresso em nuvem.
+- IA: arquitetura futura com adaptadores para modelos locais e APIs externas.
 
 ## Princípio técnico central
 A IA interpreta intenções, gera diálogos e narra acontecimentos. O motor determinístico valida permissões, tempo, economia, saúde, competências, relações e consequências. A IA não altera diretamente o banco de dados nem inventa transações ou mudanças de estado.
 
-## Desenvolvimento
-Começar por uma área 3D pequena e funcional, validar desempenho e construir os sistemas em etapas. O tamanho do primeiro mapa, a cronologia exata e alguns detalhes de design ainda estão pendentes.
+## Qualidade
+O GitHub Actions executa lint e build do frontend, auditoria de dependências e testes automatizados do backend em cada atualização da branch principal.
 
 ## Segurança
 Nunca versionar chaves de API, senhas ou credenciais. Dados de personagens fictícios não devem exigir informações pessoais reais.
