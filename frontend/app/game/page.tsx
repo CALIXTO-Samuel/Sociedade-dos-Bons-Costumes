@@ -7,7 +7,9 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 
 type Origin = "Muito pobre" | "Trabalhador" | "Trabalhador estável";
-type Character = { name: string; origin: Origin; profession: string; money: number; reputation: number; day: number; hour: number; minute: number; notes: string[] };
+type Character = { id: string; name: string; origin: "very_poor" | "worker" | "stable_worker"; profession: string | null; money_pence: number; money_display: string; date: { year: number; month: number; month_name: string; day: number; hour: number; minute: number }; energy: number; reputation: number; skills: Record<string, number>; met_npcs: string[]; journal: string[] };
+const API_URL = process.env.NEXT_PUBLIC_ASHBOURNE_API_URL ?? "http://localhost:8000";
+const ORIGIN_API: Record<Origin, Character["origin"]> = { "Muito pobre": "very_poor", "Trabalhador": "worker", "Trabalhador estável": "stable_worker" };
 type Person = { id: string; name: string; role: string; x: number; z: number; color: string; lines: string[] };
 
 const SAVE_KEY = "ashbourne-save-v1";
@@ -136,78 +138,43 @@ export default function GamePage() {
   }, [character]);
 
   const nearest = useMemo(() => PEOPLE, []);
-  function createCharacter() {
+  async function createCharacter() {
     const cleanName = name.trim().slice(0, 28);
     if (!cleanName) { setNotice("Escolha um nome para continuar."); return; }
-    const money = origin === "Muito pobre" ? 4 : origin === "Trabalhador estável" ? 24 : 12;
-    setCharacter({ name: cleanName, origin, profession, money, reputation: 0, day: 1, hour: 9, minute: 0, notes: ["Chegada à praça central de Ashbourne."] });
+    try {
+      const response = await fetch(API_URL + "/characters", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: cleanName, origin: ORIGIN_API[origin], profession: profession === "Sem profissão definida" ? null : profession }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail ?? "Não foi possível criar a personagem.");
+      setCharacter(data as Character);
+      setNotice("Personagem criada pelo motor de regras de Ashbourne.");
+    } catch (error) { setNotice(error instanceof Error ? error.message : "Não foi possível conectar ao servidor do jogo."); }
   }
-  function advanceTime(minutes: number) {
-    setCharacter(current => {
-      if (!current) return current;
-      const total = current.hour * 60 + current.minute + minutes;
-      return { ...current, day: current.day + Math.floor(total / 1440), hour: Math.floor((total % 1440) / 60), minute: total % 60 };
-    });
+
+  async function applyAction(action: "talk" | "rest", targetId?: string, distance?: number) {
+    if (!character) return false;
+    try {
+      const response = await fetch(API_URL + "/characters/" + character.id + "/actions", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ character, action, target_id: targetId, distance_m: distance }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail ?? "Ação recusada pelo motor do jogo.");
+      setCharacter(data.character as Character); setNotice(data.message); return true;
+    } catch (error) { setNotice(error instanceof Error ? error.message : "Não foi possível validar a ação no servidor."); return false; }
   }
-  function interact() {
+
+  async function interact() {
     if (!character) return;
     const pos = positionRef.current;
     const person = nearest.map(p => ({ p, d: Math.hypot(pos.x - p.x, pos.z - p.z) })).sort((a,b) => a.d-b.d)[0];
     if (!person || person.d > 3.8) { setNotice("Não há ninguém próximo. Aproxime-se de um morador para conversar."); return; }
+    const accepted = await applyAction("talk", person.p.id, person.d);
+    if (!accepted) return;
     const line = person.p.lines[Math.floor(Math.random() * person.p.lines.length)];
     setDialogue({ name: person.p.name, role: person.p.role, text: line });
-    advanceTime(10);
-    setCharacter(current => current ? { ...current, notes: [...current.notes, "Conversou com " + person.p.name + " na praça."].slice(-12) } : current);
-  }
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => { if (event.code === "KeyE" && !event.repeat) { event.preventDefault(); interactButtonRef.current?.click(); } };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
-  function rest() {
-    if (!character) return;
-    advanceTime(60);
-    setNotice("Você descansou por uma hora. A cidade continuou suas atividades.");
-    setCharacter(current => current ? { ...current, notes: [...current.notes, "Descansou na praça por uma hora."].slice(-12) } : current);
   }
 
-  if (!ready) return <main className="game-loading">Preparando Ashbourne…</main>;
-  return <main className="game-shell">
-    <div className="game-world"><GameScene positionRef={positionRef} /></div>
-    <header className="game-topbar">
-      <Link href="/" className="game-brand">ASHBOURNE <span>· 1888</span></Link>
-      <div className="game-date">Dia {character?.day ?? 1} · {String(character?.hour ?? 9).padStart(2,"0")}:{String(character?.minute ?? 0).padStart(2,"0")}</div>
-      <div className="save-status">{saving}</div>
-    </header>
-    {character && <>
-      <section className="player-card"><span className="player-name">{character.name}</span><span>{character.origin}</span><span>{character.profession}</span><span>£ {character.money.toFixed(2)}</span></section>
-      <section className="game-bottom">
-        <div className="game-hint"><b>WASD</b> mover · <b>Shift</b> correr · <b>E</b> conversar</div>
-        <div className="game-actions">
-          <button ref={interactButtonRef} onClick={interact}>Conversar <kbd>E</kbd></button>
-          <button onClick={rest}>Descansar 1h</button>
-          <button onClick={() => setPanel(panel === "journal" ? "none" : "journal")}>Diário</button>
-          <button onClick={() => setPanel(panel === "help" ? "none" : "help")}>Ajuda</button>
-        </div>
-      </section>
-    </>}
-    <div className="game-notice">{notice}</div>
-    {dialogue && <section className="dialogue-card">
-      <button className="dialogue-close" onClick={() => setDialogue(null)} aria-label="Fechar">×</button>
-      <div className="dialogue-role">{dialogue.role}</div><h2>{dialogue.name}</h2><p>“{dialogue.text}”</p>
-      <button className="dialogue-ok" onClick={() => setDialogue(null)}>Encerrar conversa</button>
-    </section>}
-    {panel === "journal" && character && <section className="side-panel"><button className="dialogue-close" onClick={() => setPanel("none")}>×</button><div className="dialogue-role">REGISTROS PESSOAIS</div><h2>Diário</h2><ul>{character.notes.slice().reverse().map((n,i)=><li key={i}>{n}</li>)}</ul><p>Reputação: {character.reputation}</p></section>}
-    {panel === "help" && <section className="side-panel"><button className="dialogue-close" onClick={() => setPanel("none")}>×</button><div className="dialogue-role">COMO JOGAR</div><h2>Controles</h2><p>Use W, A, S e D para caminhar. Segure Shift para correr. Aproxime-se de um morador e escolha “Conversar” ou pressione E. O tempo avança quando você realiza ações relevantes.</p><p>O progresso é salvo automaticamente neste navegador.</p></section>}
-    {!character && <div className="creation-backdrop"><section className="creation-card">
-      <div className="dialogue-role">ASHBOURNE · 1888</div><h1>Uma nova vida começa.</h1>
-      <p>Crie sua personagem. Sua origem influencia as condições iniciais, mas não determina seu futuro.</p>
-      <label>Nome da personagem<input value={name} onChange={e=>setName(e.target.value)} maxLength={28} placeholder="Como será conhecida?" /></label>
-      <label>Origem social<select value={origin} onChange={e=>setOrigin(e.target.value as Origin)}><option>Muito pobre</option><option>Trabalhador</option><option>Trabalhador estável</option></select></label>
-      <label>Ocupação inicial<select value={profession} onChange={e=>setProfession(e.target.value)}><option>Sem profissão definida</option><option>Aprendiz</option><option>Comerciante</option><option>Jornalista</option><option>Professor</option><option>Artesão</option></select></label>
-      <button className="creation-submit" onClick={createCharacter}>Entrar em Ashbourne</button>
-      <small>Seu progresso será salvo automaticamente neste navegador.</small>
-    </section></div>}
-  </main>;
-}
+  async function rest() { if (character) await applyAction("rest"); }
