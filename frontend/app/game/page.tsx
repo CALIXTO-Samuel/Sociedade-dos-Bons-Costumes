@@ -116,12 +116,14 @@ export default function GamePage() {
   const [dialogue, setDialogue] = useState<{ name: string; role: string; text: string } | null>(null);
   const [notice, setNotice] = useState("Explore a praça e converse com os moradores.");
   const [panel, setPanel] = useState<"none" | "journal" | "help">("none");
-  const [saving, setSaving] = useState("Carregando…");
+  const saving = character ? "Progresso salvo" : "Novo jogo";
   const interactButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem(SAVE_KEY);
+      // Restore browser-only save after hydration; this state cannot be read during server rendering.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (saved) setCharacter(JSON.parse(saved) as Character);
     } catch { setNotice("Não foi possível carregar o salvamento anterior."); }
     setReady(true);
@@ -129,8 +131,8 @@ export default function GamePage() {
 
   useEffect(() => {
     if (!character) return;
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(character)); setSaving("Progresso salvo"); }
-    catch { setSaving("Falha ao salvar"); }
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(character)); }
+    catch (error) { console.error("Falha ao salvar o progresso de Ashbourne.", error); }
   }, [character]);
 
   const nearest = useMemo(() => PEOPLE, []);
