@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from app.domain.calendar import WorldDate
@@ -14,6 +15,13 @@ app = FastAPI(
     title="A Sociedade dos Bons Costumes API",
     version="0.3.0",
     description="Motor determinístico inicial do mundo de Ashbourne.",
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
 )
 
 
