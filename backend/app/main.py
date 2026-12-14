@@ -10,6 +10,9 @@ from app.domain.character_engine import (
     create_character,
     perform_action,
 )
+from app.domain.character_repository import CharacterRepository
+
+character_repository = CharacterRepository()
 
 app = FastAPI(
     title="A Sociedade dos Bons Costumes API",
@@ -78,7 +81,6 @@ class CharacterSnapshot(BaseModel):
 
 
 class CharacterActionRequest(BaseModel):
-    character: CharacterSnapshot
     action: ActionType
     target_id: str | None = None
     distance_m: float | None = Field(default=None, ge=0, le=1000)
@@ -122,18 +124,28 @@ def advance_world_calendar(request: AdvanceWorldClockRequest) -> dict[str, int |
 def new_character(request: CreateCharacterRequest) -> dict:
     try:
         character = create_character(request.name, request.origin, request.profession)
+        character_repository.save(character)
         return character.to_dict()
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@app.get("/characters/{character_id}", tags=["characters"])
+def get_character(character_id: str) -> dict:
+    saved = character_repository.get(character_id)
+    if saved is None:
+        raise HTTPException(status_code=404, detail="Personagem não encontrada.")
+    return saved
 
 
 @app.post("/characters/{character_id}/actions", tags=["characters"])
 def apply_character_action(
     character_id: str, request: CharacterActionRequest
 ) -> dict:
-    if character_id != request.character.id:
-        raise HTTPException(status_code=409, detail="O identificador da personagem não corresponde ao estado enviado.")
-    character = request.character.to_domain()
+    saved = character_repository.get(character_id)
+    if saved is None:
+        raise HTTPException(status_code=404, detail="Personagem não encontrada.")
+    character = CharacterSnapshot.model_validate(saved).to_domain()
     result = perform_action(
         character,
         request.action,
@@ -142,4 +154,5 @@ def apply_character_action(
     )
     if not result.accepted or result.character is None:
         raise HTTPException(status_code=422, detail=result.message)
+    character_repository.save(result.character)
     return {"accepted": True, "message": result.message, "character": result.character.to_dict()}
