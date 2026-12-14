@@ -124,9 +124,18 @@ export default function GamePage() {
   useEffect(() => {
     try {
       const saved = localStorage.getItem(SAVE_KEY);
-      // Restore browser-only save after hydration; this state cannot be read during server rendering.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (saved) setCharacter(JSON.parse(saved) as Character);
+      if (saved) {
+        const local = JSON.parse(saved) as Partial<Character>;
+        if (local.id) {
+          fetch(API_URL + "/characters/" + local.id)
+            .then(response => response.ok ? response.json() : Promise.reject(new Error("Personagem não encontrada no servidor.")))
+            .then(data => setCharacter(data as Character))
+            .catch(() => setNotice("Não foi possível recuperar a personagem no servidor. Verifique se o backend está ativo."));
+        } else {
+          localStorage.removeItem(SAVE_KEY);
+          setNotice("O formato do salvamento anterior foi substituído. Crie uma nova personagem.");
+        }
+      }
     } catch { setNotice("Não foi possível carregar o salvamento anterior."); }
     setReady(true);
   }, []);
@@ -158,7 +167,7 @@ export default function GamePage() {
     try {
       const response = await fetch(API_URL + "/characters/" + character.id + "/actions", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ character, action, target_id: targetId, distance_m: distance }),
+        body: JSON.stringify({ action, target_id: targetId, distance_m: distance }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail ?? "Ação recusada pelo motor do jogo.");
