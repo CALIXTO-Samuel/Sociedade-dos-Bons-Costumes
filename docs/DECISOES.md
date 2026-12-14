@@ -1,6 +1,10 @@
 # Decisões e pendências
 
 ## Confirmadas
+- Ambientação de referência definida em 1888, dentro da era vitoriana fictícia de Ashbourne.
+- Primeiro recorte do mapa: praça central compacta e expansível; não tentar construir a cidade inteira no primeiro lançamento.
+- Motor visual inicial: Three.js com React Three Fiber, já presente no protótipo.
+- A primeira experiência jogável usa salvamento local no navegador; persistência multi-dispositivo dependerá do backend e de banco de dados.
 - Ashbourne é fictícia e inspirada na era vitoriana; Catarina é sua soberana fictícia.
 - Jogo 3D detalhado, terceira pessoa, exploração livre e navegador de computador.
 - Primeira versão individual; interação entre visitantes poderá ser estudada.
@@ -24,5 +28,5 @@
 - Motor 3D final após protótipo.
 - Atributos, competências, salários e requisitos detalhados.
 - Regras contextuais de comportamento e acesso.
-- Hospedagem, PostgreSQL e provedor de IA.
+- Hospedagem, PostgreSQL gerenciado e provedor de IA.
 - Licença do código e dos assets.
