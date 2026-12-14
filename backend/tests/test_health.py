@@ -70,19 +70,6 @@ def test_character_action_endpoint_validates_conversation_distance() -> None:
         json={"name": "Ada Reed", "origin": "worker"},
     ).json()
     payload = {
-        "character": {
-            "id": created["id"],
-            "name": created["name"],
-            "origin": created["origin"],
-            "profession": created["profession"],
-            "money_pence": created["money_pence"],
-            "date": {"year": 1888, "month": 5, "day": 1, "hour": 9, "minute": 0},
-            "energy": 100,
-            "reputation": 0,
-            "skills": {},
-            "met_npcs": [],
-            "journal": created["journal"],
-        },
         "action": "talk",
         "target_id": "margaret",
         "distance_m": 2.0,
@@ -99,12 +86,6 @@ def test_character_action_endpoint_rejects_unknown_npc() -> None:
         json={"name": "Ada Reed", "origin": "worker"},
     ).json()
     payload = {
-        "character": {
-            "id": created["id"], "name": created["name"], "origin": created["origin"],
-            "profession": None, "money_pence": created["money_pence"],
-            "date": {"year": 1888, "month": 5, "day": 1, "hour": 9, "minute": 0},
-            "energy": 100, "reputation": 0, "skills": {}, "met_npcs": [], "journal": [],
-        },
         "action": "talk", "target_id": "invented-person", "distance_m": 1.0,
     }
     response = client.post(f"/characters/{created['id']}/actions", json=payload)
@@ -127,3 +108,22 @@ def test_character_action_endpoint_rejects_unknown_character_id() -> None:
     }
     response = client.post("/characters/not-the-same-id/actions", json=payload)
     assert response.status_code == 409
+
+
+
+def test_action_endpoint_ignores_forged_client_state() -> None:
+    created = client.post(
+        "/characters",
+        json={"name": "Ada Reed", "origin": "worker"},
+    ).json()
+    response = client.post(
+        f"/characters/{created['id']}/actions",
+        json={"action": "rest", "money_pence": 999999, "reputation": 1000},
+    )
+    assert response.status_code == 200
+    saved = client.get(f"/characters/{created['id']}")
+    assert saved.status_code == 200
+    assert saved.json()["money_pence"] == 120
+    assert saved.json()["reputation"] == 0
+    assert saved.json()["energy"] == 100
+    assert saved.json()["date"]["hour"] == 10
