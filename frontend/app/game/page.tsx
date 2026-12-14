@@ -116,6 +116,7 @@ export default function GamePage() {
   const [notice, setNotice] = useState("Explore a praça e converse com os moradores.");
   const [panel, setPanel] = useState<"none" | "journal" | "help">("none");
   const [saving, setSaving] = useState("Carregando…");
+  const interactRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     try {
@@ -155,6 +156,13 @@ export default function GamePage() {
     advanceTime(10);
     setCharacter(current => current ? { ...current, notes: [...current.notes, "Conversou com " + person.p.name + " na praça."].slice(-12) } : current);
   }
+  interactRef.current = interact;
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => { if (event.code === "KeyE" && !event.repeat) { event.preventDefault(); interactRef.current(); } };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   function rest() {
     if (!character) return;
     advanceTime(60);
