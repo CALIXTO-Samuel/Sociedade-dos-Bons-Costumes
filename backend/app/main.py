@@ -2,11 +2,18 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from app.domain.calendar import WorldDate
+from app.domain.character_engine import (
+    ActionType,
+    CharacterState,
+    SocialOrigin,
+    create_character,
+    perform_action,
+)
 
 app = FastAPI(
     title="A Sociedade dos Bons Costumes API",
-    version="0.2.0",
-    description="API inicial do mundo de Ashbourne.",
+    version="0.3.0",
+    description="Motor determinístico inicial do mundo de Ashbourne.",
 )
 
 
@@ -17,6 +24,56 @@ class AdvanceWorldClockRequest(BaseModel):
     hour: int = Field(ge=0, le=23)
     minute: int = Field(ge=0, le=59)
     minutes: int = Field(gt=0, le=10080, description="Minutos ficcionais a avançar; máximo de sete dias.")
+
+
+class CreateCharacterRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    origin: SocialOrigin
+    profession: str | None = Field(default=None, max_length=60)
+
+
+class DateSnapshot(BaseModel):
+    year: int
+    month: int
+    day: int
+    hour: int
+    minute: int
+
+
+class CharacterSnapshot(BaseModel):
+    id: str
+    name: str
+    origin: SocialOrigin
+    profession: str | None = None
+    money_pence: int = Field(ge=0)
+    date: DateSnapshot
+    energy: int = Field(ge=0, le=100)
+    reputation: int
+    skills: dict[str, int] = Field(default_factory=dict)
+    met_npcs: list[str] = Field(default_factory=list)
+    journal: list[str] = Field(default_factory=list)
+
+    def to_domain(self) -> CharacterState:
+        return CharacterState(
+            id=self.id,
+            name=self.name,
+            origin=self.origin,
+            profession=self.profession,
+            money_pence=self.money_pence,
+            date=WorldDate(**self.date.model_dump()),
+            energy=self.energy,
+            reputation=self.reputation,
+            skills=self.skills,
+            met_npcs=self.met_npcs,
+            journal=self.journal,
+        )
+
+
+class CharacterActionRequest(BaseModel):
+    character: CharacterSnapshot
+    action: ActionType
+    target_id: str | None = None
+    distance_m: float | None = Field(default=None, ge=0, le=1000)
 
 
 @app.get("/health", tags=["system"])
@@ -35,13 +92,11 @@ def root() -> dict[str, str]:
 
 @app.get("/world/calendar", tags=["world"])
 def world_calendar() -> dict[str, int | str]:
-    """Retorna o início canônico do calendário de Ashbourne."""
     return WorldDate().to_dict()
 
 
 @app.post("/world/calendar/advance", tags=["world"])
 def advance_world_calendar(request: AdvanceWorldClockRequest) -> dict[str, int | str]:
-    """Calcula a passagem do tempo sem consultar o relógio real."""
     try:
         current = WorldDate(
             year=request.year,
@@ -53,3 +108,30 @@ def advance_world_calendar(request: AdvanceWorldClockRequest) -> dict[str, int |
         return current.advance(request.minutes).to_dict()
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@app.post("/characters", tags=["characters"])
+def new_character(request: CreateCharacterRequest) -> dict:
+    try:
+        character = create_character(request.name, request.origin, request.profession)
+        return character.to_dict()
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@app.post("/characters/{character_id}/actions", tags=["characters"])
+def apply_character_action(
+    character_id: str, request: CharacterActionRequest
+) -> dict:
+    if character_id != request.character.id:
+        raise HTTPException(status_code=409, detail="O identificador da personagem não corresponde ao estado enviado.")
+    character = request.character.to_domain()
+    result = perform_action(
+        character,
+        request.action,
+        target_id=request.target_id,
+        distance_m=request.distance_m,
+    )
+    if not result.accepted or result.character is None:
+        raise HTTPException(status_code=422, detail=result.message)
+    return {"accepted": True, "message": result.message, "character": result.character.to_dict()}
