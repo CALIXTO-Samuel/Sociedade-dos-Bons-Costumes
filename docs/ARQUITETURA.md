@@ -5,7 +5,7 @@ Monólito modular inicialmente. Separar domínios sem introduzir microserviços 
 
 ## Stack candidata
 - Frontend: Next.js, React e TypeScript.
-- 3D: comparar Three.js + React Three Fiber e Babylon.js em protótipo.
+- 3D inicial: Three.js com React Three Fiber; validar desempenho antes de consolidar a escolha para a cidade completa.
 - Backend: Python + FastAPI.
 - Banco: PostgreSQL gerenciado.
 - Redis opcional em etapa posterior.
@@ -49,4 +49,4 @@ tests/
 Autenticação, hash de senha, isolamento por usuário, chaves apenas no servidor, validação de entrada, proteção contra prompt injection, limites de uso, logs de auditoria e backups. Não coletar dados pessoais reais para personagens fictícios.
 
 ## Desempenho e implantação
-Mapa inicial ainda não definido. Começar por área pequena e mensurável. Otimizar modelos, texturas, iluminação, draw calls e carregamento. Frontend e API podem ser implantados separadamente; provedor e credenciais ainda não definidos. Segredos nunca entram no Git.
+Mapa inicial definido como uma praça central compacta e expansível. A experiência inicial já usa uma cena 3D e controles em terceira pessoa. Otimizar modelos, texturas, iluminação, draw calls e carregamento. Frontend e API podem ser implantados separadamente; provedor e credenciais ainda não definidos. Segredos nunca entram no Git.
