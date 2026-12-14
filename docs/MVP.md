@@ -6,8 +6,10 @@
 - [x] Primeira cena 3D com Three.js / React Three Fiber.
 - [x] Criação inicial de personagem e três origens sociais.
 - [x] Movimentação em terceira pessoa e interação contextual de teste.
-- [x] Salvamento automático local no navegador.
-- [x] Pipeline de integração contínua configurado; build e lint do frontend ainda aguardam validação final.
+- [x] Persistência autoritativa da personagem em SQLite local.
+- [x] API de criação, recuperação e ações validadas.
+- [x] Frontend conectado ao motor de personagens.
+- [x] Pipeline de integração contínua configurado; última execução ainda em andamento.
 
 ## Fase 1 — Primeiro recorte jogável
 - [x] Praça central em 3D com edifícios, iluminação e moradores de teste.
@@ -15,11 +17,13 @@
 - [x] Conversas contextuais de teste com moradores próximos.
 - [x] Calendário inicial em 1888 e avanço de tempo por ações.
 - [x] Diário simples de atividades.
+- [x] Conversa e descanso avançam o tempo pelo motor do servidor.
 - [ ] Colisões, navegação, animações e acessibilidade dos controles.
-- [ ] Persistência no servidor e contas de usuário.
+- [ ] Contas de usuário e sincronização multiusuário.
 
 ## Fase 2 — Sistemas de mundo
-- [ ] Motor determinístico de ações no backend.
+- [x] Motor determinístico inicial de criação de personagem e ações (conversa e descanso).
+- [x] Validação no servidor e persistência SQLite local; dinheiro e atributos do cliente não são aceitos como fonte de verdade.
 - [ ] Personagens não jogáveis com agenda, objetivos, relações e memória limitada.
 - [ ] Eventos simulados durante ausência do jogador.
 - [ ] Economia, inventário, propriedades, salários e serviços.
