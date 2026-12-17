@@ -188,6 +188,17 @@ export default function GamePage() {
 
   async function rest() { if (character) await applyAction("rest"); }
 
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.code !== "KeyE" || event.repeat) return;
+      if (!character || dialogue || panel !== "none") return;
+      event.preventDefault();
+      void interact();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [character, dialogue, panel]);
+
   if (!ready) return <main className="game-loading">Preparando Ashbourne…</main>;
   return <main className="game-shell">
     <div className="game-world"><GameScene positionRef={positionRef} /></div>
